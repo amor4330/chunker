@@ -1,0 +1,67 @@
+{
+  "endpoint": "POST /chunks",
+  "content_type": "multipart/form-data",
+  "note": "실제 요청은 JSON 본문이 아니라 multipart/form-data 입니다. 아래 form_fields 를 폼 필드로 전송하세요. file 은 바이너리 업로드입니다.",
+  "form_fields": {
+    "file": "<binary: .hwp | .hwpx | .pdf>",
+    "chunking_type": "pattern",
+    "pattern": "heading",
+    "max_chunk_size": 256,
+    "size_unit": "tokens",
+    "save_markdown": false
+  },
+  "examples": {
+    "curl": "curl -X POST http://localhost:8000/chunks -F 'file=@iRAG V2 Document Extractor_1.0.pdf' -F chunking_type=pattern -F pattern=heading -F max_chunk_size=256 -F size_unit=tokens",
+    "python": "import requests; requests.post('http://localhost:8000/chunks', files={'file': open('sample.pdf','rb')}, data={'chunking_type': 'pattern', 'pattern': 'heading', 'max_chunk_size': 256, 'size_unit': 'tokens'})"
+  },
+  "field_reference": {
+    "file": ".hwp / .hwpx / .pdf (바이트로 포맷 자동 감지)",
+    "chunking_type": "overlap | pattern",
+    "save_markdown": "true | false (기본 false)",
+    "overlap_basis": "length | page (기본 length, page 는 PDF 전용)",
+    "chunk_size": "정수, 기본 1000 (overlap+length 에서 사용)",
+    "overlap_size": "정수, 기본 200",
+    "pattern": "heading | subheading | sub_subheading (chunking_type=pattern 일 때 필수)",
+    "max_chunk_size": "정수, 선택. pattern 섹션이 이 값을 넘으면 제목 메타 유지한 채 2차 분할",
+    "size_unit": "chars | tokens | tiktoken (chunk_size / max_chunk_size 의 단위)",
+    "heading_pattern": "선택. heading 레벨 정규식 (기본 ^\\d+\\.\\s+\\S = '1. '). 비활성화: none/off/-",
+    "subheading_pattern": "선택. subheading 레벨 정규식 (기본 ^\\d+\\)\\s+\\S = '1) '). 비활성화: none/off/-",
+    "sub_subheading_pattern": "선택. sub_subheading 레벨 정규식 (기본 ^[가-힣]\\.\\s+\\S = '가. '). 비활성화: none/off/-",
+    "max_heading_len": "선택. # 없는 라인(HWP/HWPX) best-effort 제목 검출 길이 상한"
+  },
+  "variants": {
+    "overlap_length": {
+      "chunking_type": "overlap",
+      "overlap_basis": "length",
+      "chunk_size": 1000,
+      "overlap_size": 200,
+      "size_unit": "chars"
+    },
+    "overlap_page_pdf": {
+      "chunking_type": "overlap",
+      "overlap_basis": "page",
+      "overlap_size": 200
+    },
+    "pattern_token_bounded": {
+      "chunking_type": "pattern",
+      "pattern": "sub_subheading",
+      "max_chunk_size": 512,
+      "size_unit": "tokens"
+    },
+    "pattern_decimal_scheme": {
+      "chunking_type": "pattern",
+      "pattern": "subheading",
+      "heading_pattern": "^\\d+\\.\\s",
+      "subheading_pattern": "^\\d+\\.\\d+\\.\\s",
+      "sub_subheading_pattern": "^\\d+\\.\\d+\\.\\d+\\.\\s"
+    },
+    "pattern_regulation_disable_subsub": {
+      "chunking_type": "pattern",
+      "pattern": "subheading",
+      "heading_pattern": "제\\s*\\d+\\s*장\\b",
+      "subheading_pattern": "제\\s*\\d+\\s*조(?:의\\s*\\d+)?\\b",
+      "sub_subheading_pattern": "none",
+      "max_heading_len": 25
+    }
+  }
+}

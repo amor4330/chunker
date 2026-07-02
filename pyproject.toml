@@ -1,0 +1,32 @@
+[project]
+name = "chunker"
+version = "0.1.0"
+description = "FastAPI service for converting PDF/HWPX files to Markdown and chunking them."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.136.3",
+    "lxml>=6.1.1",
+    "pyhwp>=0.1b15",
+    "pymupdf>=1.26.0",
+    "pymupdf4llm>=1.27.2.3",
+    "python-multipart>=0.0.20",
+    "six>=1.17.0",
+    "uvicorn>=0.38.0",
+]
+
+[project.optional-dependencies]
+# Accurate token counting for size_unit=tiktoken (otherwise a dependency-free
+# heuristic is used). A tiktoken-compatible tokenizer (e.g. tokendagger) can be
+# swapped in via chunker.splitting.resolve_size_fn without code changes.
+tokens = ["tiktoken>=0.7.0"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.0",
+    "pytest>=9.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
